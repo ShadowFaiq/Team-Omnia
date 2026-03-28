@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Brand Generator - AI Branding Engine{% endblock %}
+
+{% block content %}
+<section style="padding: 3rem 2rem;">
+    <div class="container">
+        <div class="glass-container fade-in" style="max-width: 700px;">
+            <div class="text-center mb-lg">
+                <h2>Create Your Brand Identity</h2>
+                <p>Describe your brand idea and let AI do the magic</p>
+            </div>
+
+            <form id="brandForm" style="display: none;">
+                <div class="form-group">
+                    <label for="brandIdea">What's your brand about?</label>
+                    <textarea 
+                        id="brandIdea" 
+                        placeholder="e.g., A sustainable fashion brand for eco-conscious Gen-Z consumers"
+                        required
+                    ></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; justify-content: center;">
+                    ✨ Generate Brand
+                </button>
+            </form>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="text-center">
+                <div class="spinner spinner-lg mb" style="margin: 2rem auto;"></div>
+                <h3>Creating your brand...</h3>
+                <p style="color: var(--text-muted);">This usually takes 10-15 seconds</p>
+            </div>
+
+            <!-- Results Container -->
+            <div id="resultsContainer" style="display: none;">
+                <!-- Results will be inserted here -->
+            </div>
+
+            <!-- Error State -->
+            <div id="errorState" style="display: none;" class="glass-card" style="background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3);">
+                <h3 style="color: #ef4444; margin-bottom: 0.5rem;">❌ Error</h3>
+                <p id="errorMessage"></p>
+                <button onclick="location.reload()" class="btn btn-primary btn-sm mt">Try Again</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Show form on load
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('brandForm').style.display = 'block';
+        document.getElementById('loadingState').style.display = 'none';
+    });
+
+    // Form submission
+    document.getElementById('brandForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const brandIdea = document.getElementById('brandIdea').value;
+        
+        // Show loading
+        document.getElementById('brandForm').style.display = 'none';
+        document.getElementById('loadingState').style.display = 'block';
+        document.getElementById('errorState').style.display = 'none';
+        
+        try {
+            const response = await API.generateBrand(brandIdea);
+            
+            if (response.success) {
+                // Display results
+                displayResults(response.brand, response.projectId);
+            } else {
+                showError(response.error || 'Failed to generate brand');
+            }
+        } catch (error) {
+            showError(error.message || 'An error occurred. Please try again.');
+        }
+    });
+
+    function displayResults(brand, projectId) {
+        document.getElementById('loadingState').style.display = 'none';
+        const container = document.getElementById('resultsContainer');
+        container.style.display = 'block';
+        
+        const html = `
+            <div class="fade-in">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h3 style="color: var(--success); margin-bottom: 0.5rem;">🎉 Your Brand is Ready!</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Project ID: ${projectId}</p>
+                </div>
+
+                <!-- Taglines -->
+                <div class="mb-lg">
+                    <h3 style="margin-bottom: 1rem;">✨ Taglines</h3>
+                    <div class="card-list">
+                        ${brand.taglines.map(tag => `
+                            <div class="tagline-item">"${tag}"</div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="glass-card mb-lg">
+                    <h3 style="margin-bottom: 0.5rem;">🏷️ Brand Description</h3>
+                    <p>${brand.description}</p>
+                </div>
+
+                <!-- Colors -->
+                <div class="mb-lg">
+                    <h3 style="margin-bottom: 1rem;">🎨 Visual Theme</h3>
+                    <div class="color-palette">
+                        ${brand.colors.map(color => `
+                            <div class="color-item">
+                                <div class="color-box" style="background-color: ${color.hex}; color: ${isLightColor(color.hex) ? '#000' : '#fff'};">
+                                    ${color.hex}
+                                </div>
+                                <div class="color-label">${color.name}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Fonts -->
+                <div class="glass-card mb-lg">
+                    <h3 style="margin-bottom: 1rem;">📝 Fonts</h3>
+                    ${brand.fonts.map(font => `
+                        <div style="margin-bottom: 0.75rem;">
+                            <p style="font-family: '${font}', sans-serif; font-size: 1.1rem; color: white;">
+                                This is ${font}
+                            </p>
+                        </div>
+                    `).join('')}
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 1rem;">
+                        <strong>Style Vibe:</strong> ${brand.styleVibe}
+                    </p>
+                </div>
+
+                <!-- Logo Ideas -->
+                <div class="mb-lg">
+                    <h3 style="margin-bottom: 1rem;">🧾 Logo Ideas</h3>
+                    ${brand.logoIdeas.map((idea, idx) => `
+                        <div class="glass-card-sm mb" style="border-left: 3px solid #6366f1;">
+                            <strong>Concept ${idx + 1}:</strong> ${idea}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- Marketing Content -->
+                <div class="mb-lg">
+                    <h3 style="margin-bottom: 1rem;">📢 Marketing Content</h3>
+                    <div class="mb">
+                        <h4 style="font-size: 1rem; margin-bottom: 0.75rem;">Instagram Captions:</h4>
+                        ${brand.instagramCaptions.map(cap => `
+                            <div class="caption-item">"${cap}"</div>
+                        `).join('')}
+                    </div>
+                    <div class="glass-card-sm" style="background: rgba(16,185,129,0.1); border-left: 3px solid #10b981;">
+                        <h4 style="font-size: 1rem; margin-bottom: 0.75rem;">Ad Copy:</h4>
+                        <p style="font-size: 1.05rem; font-weight: 500;">${brand.adCopy}</p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem;">
+                    <button onclick="window.location.href='/projects'" class="btn btn-secondary">
+                        📊 View My Projects
+                    </button>
+                    <button onclick="location.reload()" class="btn btn-primary">
+                        ✨ Create Another Brand
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+    }
+
+    function showError(message) {
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('errorState').style.display = 'block';
+        document.getElementById('errorMessage').textContent = message;
+        document.getElementById('brandForm').style.display = 'block';
+    }
+
+    // Helper to determine if color is light
+    function isLightColor(hex) {
+        const r = parseInt(hex.substr(1, 2), 16);
+        const g = parseInt(hex.substr(3, 2), 16);
+        const b = parseInt(hex.substr(5, 2), 16);
+        return (r * 299 + g * 587 + b * 114) / 1000 > 155;
+    }
+</script>
+{% endblock %}

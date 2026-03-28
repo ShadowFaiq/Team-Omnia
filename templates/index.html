@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}AI Branding Engine - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section style="padding: 6rem 2rem 4rem; background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.1));">
+    <div class="container glass-container fade-in">
+        <div class="text-center">
+            <h1 style="font-size: 4rem; margin-bottom: 1rem;">
+                Your Brand, Powered by AI
+            </h1>
+            <p style="font-size: 1.25rem; color: var(--text-muted); margin-bottom: 2rem; line-height: 1.8;">
+                Generate stunning brand identities in seconds. Taglines, colors, fonts, logos, and marketing copy—all powered by cutting-edge AI.
+            </p>
+            <a href="/generator" class="btn btn-primary btn-lg">
+                ✨ Start Creating
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section style="padding: 4rem 2rem;">
+    <div class="container">
+        <div class="section-title">
+            <h2>What You'll Get</h2>
+            <p>Everything you need to launch your brand</p>
+        </div>
+
+        <div class="grid grid-3">
+            <div class="glass-card scale-in">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🧠</div>
+                <h3>5 Taglines</h3>
+                <p>Catchy, punchy, brand-ready taglines that stick in people's heads.</p>
+            </div>
+
+            <div class="glass-card scale-in" style="animation-delay: 0.1s;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎨</div>
+                <h3>Visual Theme</h3>
+                <p>Complete color palette with hex codes, modern fonts, and style vibe.</p>
+            </div>
+
+            <div class="glass-card scale-in" style="animation-delay: 0.2s;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🧾</div>
+                <h3>Brand Bio</h3>
+                <p>Compelling 2-3 line description perfect for websites and bios.</p>
+            </div>
+
+            <div class="glass-card scale-in" style="animation-delay: 0.3s;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">🎯</div>
+                <h3>Logo Concepts</h3>
+                <p>Three creative logo ideas described and ready for designers.</p>
+            </div>
+
+            <div class="glass-card scale-in" style="animation-delay: 0.4s;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">📢</div>
+                <h3>Marketing Copy</h3>
+                <p>Instagram captions and ad copy to get your brand noticed.</p>
+            </div>
+
+            <div class="glass-card scale-in" style="animation-delay: 0.5s;">
+                <div style="font-size: 2.5rem; margin-bottom: 1rem;">💾</div>
+                <h3>Save & Manage</h3>
+                <p>Store your projects in the cloud and revisit them anytime.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section style="padding: 4rem 2rem; background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.15));">
+    <div class="container glass-container text-center fade-in">
+        <h2 style="margin-bottom: 2rem;">Ready to Create Your Brand?</h2>
+        <div class="gap" style="justify-content: center; flex-wrap: wrap;">
+            <a href="/generator" class="btn btn-primary btn-lg">
+                🚀 Go to Generator
+            </a>
+            <a href="/projects" class="btn btn-secondary btn-lg">
+                📊 View Projects
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

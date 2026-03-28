@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}My Projects - AI Branding Engine{% endblock %}
+
+{% block content %}
+<section style="padding: 3rem 2rem;">
+    <div class="container">
+        <div class="fade-in">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2>My Projects</h2>
+                    <p style="color: var(--text-muted);">All your saved brand identities</p>
+                </div>
+                <a href="/generator" class="btn btn-primary">
+                    ✨ Create New Brand
+                </a>
+            </div>
+
+            <!-- Projects Count -->
+            <div class="glass-card-sm mb-lg" style="background: rgba(99,102,241,0.1); border-left: 3px solid #6366f1;">
+                <span id="projectCount" style="font-weight: 600; font-size: 1.1rem;">Loading projects...</span>
+            </div>
+
+            <!-- Projects Grid -->
+            <div id="projectsGrid" class="grid grid-2 card-list">
+                <div class="text-center" style="padding: 3rem; grid-column: 1 / -1;">
+                    <div class="spinner spinner-lg" style="margin: 0 auto 1rem;"></div>
+                    <p>Loading your projects...</p>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" style="display: none; text-align: center; padding: 4rem 2rem;">
+                <div style="font-size: 4rem; margin-bottom: 1rem;">📭</div>
+                <h3>No projects yet</h3>
+                <p style="color: var(--text-muted); margin-bottom: 2rem;">Start creating your first brand identity!</p>
+                <a href="/generator" class="btn btn-primary btn-lg">
+                    ✨ Create Brand Now
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Load projects on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadProjects();
+    });
+
+    async function loadProjects() {
+        try {
+            const projects = await API.getProjects();
+            
+            const grid = document.getElementById('projectsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const count = document.getElementById('projectCount');
+            
+            if (projects.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                count.textContent = 'No projects yet';
+                return;
+            }
+            
+            grid.innerHTML = projects.map((project, idx) => `
+                <div class="glass-card scale-in" style="animation-delay: ${idx * 0.1}s;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <h3 style="margin: 0; flex: 1;">${escapeHtml(project.brandIdea)}</h3>
+                        <button onclick="deleteProject('${project.id}')" class="btn btn-sm" style="background: rgba(239,68,68,0.2); color: #ef4444; border: none;">
+                            🗑️
+                        </button>
+                    </div>
+                    
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                        ${formatDate(project.createdAt)}
+                    </p>
+                    
+                    <p style="margin-bottom: 1rem; line-height: 1.5;">${escapeHtml(project.description)}</p>
+                    
+                    <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                        <span class="glass-card-sm" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; background: rgba(99,102,241,0.15);">
+                            ${project.taglines ? project.taglines.length : 0} Taglines
+                        </span>
+                        <span class="glass-card-sm" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; background: rgba(168,85,247,0.15);">
+                            ${project.colors ? project.colors.length : 0} Colors
+                        </span>
+                        <span class="glass-card-sm" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; background: rgba(34,197,94,0.15);">
+                            ${project.logoIdeas ? project.logoIdeas.length : 0} Logo Ideas
+                        </span>
+                    </div>
+                    
+                    <button onclick="viewProject('${project.id}')" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: center;">
+                        👁️ View Details
+                    </button>
+                </div>
+            `).join('');
+            
+            emptyState.style.display = 'none';
+            grid.style.display = 'grid';
+            count.textContent = `${projects.length} project${projects.length !== 1 ? 's' : ''} saved`;
+            
+        } catch (error) {
+            console.error('Error loading projects:', error);
+            document.getElementById('projectsGrid').innerHTML = `
+                <div class="glass-card" style="grid-column: 1 / -1; background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3);">
+                    <h3 style="color: #ef4444; margin-bottom: 0.5rem;">❌ Error Loading Projects</h3>
+                    <p>${error.message}</p>
+                </div>
+            `;
+        }
+    }
+
+    async function deleteProject(projectId) {
+        if (confirm('Are you sure you want to delete this project?')) {
+            try {
+                await API.deleteProject(projectId);
+                await loadProjects();
+            } catch (error) {
+                alert('Error deleting project: ' + error.message);
+            }
+        }
+    }
+
+    function viewProject(projectId) {
+        // In a real app, this would open a detail page
+        // For now, we'll just show an alert with the ID
+        alert('View project: ' + projectId + '\n\nFeature coming soon!');
+    }
+
+    function formatDate(timestamp) {
+        if (!timestamp) return 'Unknown date';
+        if (timestamp.toDate) {
+            return new Date(timestamp.toDate()).toLocaleDateString();
+        }
+        return new Date(timestamp).toLocaleDateString();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+{% endblock %}
